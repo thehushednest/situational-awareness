@@ -1,0 +1,14 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+
+# App data (local scan history)
+data/
+*.db
+
+# OS
+Thumbs.db
+.DS_Store

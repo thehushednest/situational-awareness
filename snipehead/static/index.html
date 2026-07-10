@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SnipeHead</title>
+  <link rel="stylesheet" href="/static/style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎯</text></svg>" />
+</head>
+<body>
+  <div class="app">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-mark">◎</span>
+        <div>
+          <div class="brand-name">SNIPEHEAD</div>
+          <div class="brand-sub">osint console</div>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <button class="nav-item active" data-view="scan"><span>⌖</span> Scan Baru</button>
+        <button class="nav-item" data-view="results"><span>▦</span> Hasil</button>
+        <button class="nav-item" data-view="history"><span>◷</span> Riwayat</button>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div id="health" class="health checking">
+          <span class="dot"></span><span class="health-txt">memeriksa engine…</span>
+        </div>
+        <button id="theme-toggle" class="theme-toggle" title="Ganti tema">◐</button>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="main">
+      <!-- SCAN VIEW -->
+      <section class="view active" id="view-scan">
+        <header class="view-head">
+          <h1>Scan Baru</h1>
+          <p>Telusuri jejak digital di 3000+ situs.</p>
+        </header>
+
+        <form id="scan-form" class="scan-form">
+          <div class="field">
+            <label>Mode pencarian</label>
+            <div class="seg seg-wide" id="search-seg">
+              <button type="button" class="seg-btn active" data-smode="username">Username</button>
+              <button type="button" class="seg-btn" data-smode="compare">Bandingkan</button>
+              <button type="button" class="seg-btn" data-smode="name">Nama</button>
+            </div>
+          </div>
+
+          <div class="field field-main">
+            <label id="q-label">Username target</label>
+            <div class="input-wrap">
+              <span class="at" id="q-icon">@</span>
+              <input id="query" name="query" placeholder="mis. soxoj" autocomplete="off" spellcheck="false" required />
+            </div>
+            <div class="q-hint" id="q-hint">Satu username, tanpa spasi.</div>
+            <div class="cand" id="cand" hidden></div>
+          </div>
+
+          <div class="grid-opts">
+            <div class="field">
+              <label>Cakupan situs</label>
+              <div class="seg" id="mode-seg">
+                <button type="button" class="seg-btn active" data-mode="top">Top situs</button>
+                <button type="button" class="seg-btn" data-mode="all">Semua (3000+)</button>
+              </div>
+            </div>
+
+            <div class="field" id="topfield">
+              <label>Jumlah top situs — <b id="topval">500</b></label>
+              <input type="range" id="top_sites" min="50" max="3000" step="50" value="500" />
+            </div>
+
+            <div class="field">
+              <label>Tags (opsional)</label>
+              <input id="tags" placeholder="mis. photo, us, coding" autocomplete="off" />
+            </div>
+
+            <div class="field">
+              <label>Timeout / situs — <b id="toval">30</b>s</label>
+              <input type="range" id="timeout" min="5" max="60" step="5" value="30" />
+            </div>
+
+            <div class="field field-check">
+              <label class="check">
+                <input type="checkbox" id="recursive" checked />
+                <span>Pencarian rekursif (ikuti ID/username baru yang ditemukan)</span>
+              </label>
+            </div>
+          </div>
+
+          <button type="submit" class="run-btn" id="run-btn">
+            <span class="run-ico">▶</span> Jalankan Scan
+          </button>
+          <p class="legal">Untuk keperluan yang sah &amp; edukasi. Patuhi UU perlindungan data yang berlaku.</p>
+        </form>
+
+        <!-- live -->
+        <div class="live" id="live" hidden>
+          <div class="live-head">
+            <div class="live-status">
+              <span class="spinner" id="spinner"></span>
+              <span id="live-label">Menyiapkan…</span>
+            </div>
+            <div class="live-stats">
+              <span><b id="live-found">0</b> ditemukan</span>
+              <span><b id="live-time">0.0</b>s</span>
+              <button type="button" class="mini" id="live-log-toggle">log</button>
+            </div>
+          </div>
+          <div class="live-feed" id="live-feed"></div>
+          <pre class="live-log" id="live-log" hidden></pre>
+        </div>
+      </section>
+
+      <!-- RESULTS VIEW -->
+      <section class="view" id="view-results">
+        <header class="view-head">
+          <div>
+            <h1 id="res-title">Hasil</h1>
+            <p id="res-sub">Belum ada hasil. Jalankan scan terlebih dahulu.</p>
+          </div>
+          <div class="exports" id="exports" hidden>
+            <a class="exp" id="exp-json">JSON</a>
+            <a class="exp" id="exp-csv">CSV</a>
+            <a class="exp" id="exp-html">HTML</a>
+            <a class="exp exp-pdf" id="exp-pdf">PDF</a>
+          </div>
+        </header>
+
+        <div id="res-empty" class="empty">
+          <div class="empty-ico">▦</div>
+          <p>Hasil scan akan muncul di sini.</p>
+        </div>
+
+        <div id="res-body" hidden>
+          <div class="stats" id="stats"></div>
+
+          <div class="chips-bar" id="chips-bar" hidden>
+            <span class="chips-label">Filter kategori / negara:</span>
+            <div class="chips" id="tag-chips"></div>
+          </div>
+
+          <div class="res-cols">
+            <div class="panel graph-panel">
+              <div class="panel-head"><h2>Peta Relasi</h2><span class="hint" id="graph-hint">klik node untuk buka</span></div>
+              <div class="graph-wrap"><svg id="graph"></svg></div>
+              <div class="legend" id="graph-legend" hidden></div>
+            </div>
+
+            <div class="panel list-panel">
+              <div class="panel-head">
+                <h2>Akun Ditemukan <span class="count-pill" id="count-pill">0</span></h2>
+                <input id="filter" class="filter" placeholder="filter situs / tag…" />
+              </div>
+              <div class="cards" id="cards"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- HISTORY VIEW -->
+      <section class="view" id="view-history">
+        <header class="view-head">
+          <h1>Riwayat</h1>
+          <p>Scan yang tersimpan di komputer ini.</p>
+        </header>
+        <div id="hist-list" class="hist-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
